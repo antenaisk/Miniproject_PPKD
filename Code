@@ -1,0 +1,110 @@
+#include <iostream>
+#include <vector>
+#include <map>
+#include <algorithm>
+#include <iomanip>
+using namespace std;
+
+struct Buku {
+    string noID;
+    string judul;
+    string pengarang;
+    string penerbit;
+    int tersedia;
+};
+
+struct Siswa {
+    string noSiswa;
+    string bukuDipinjam[2];
+    int jumlahPinjam;
+};
+
+map<string, Buku> daftarBuku = {
+    {"01", {"01", "Laskar Pelangi", "Andrea Hirata", "Bentang Pustaka", 1}},
+    {"02", {"02", "Bumi Manusia", "Pramoedya Ananta Toer", "Lentera Dipantara", 0}},
+    {"03", {"03", "Atomic Habits", "James Clear", "Avery", 0}},
+    {"04", {"04", "The Hobbit", "J.R.R. Tolkien", "HarperCollins", 0}},
+};
+
+void Tabel(){
+    cout << left << setw(10) << "No ID" << setw(20) << "Judul" << setw(22) << "Pengarang" << setw(20) << "Penerbit" << setw(10) << "Tersedia" << endl;
+    for(const auto& pair : daftarBuku){
+        const Buku& buku = pair.second;
+        cout << left << setw(10) << buku.noID << setw(20) << buku.judul << setw(22) << buku.pengarang << setw(20) << buku.penerbit << setw(10) << buku.tersedia << endl;
+    }
+    cout << endl;
+}
+
+void tampilkanPinjaman(const Siswa& siswa) {
+    cout << "Nomor siswa " << siswa.noSiswa << " sedang meminjam buku: "; 
+    for(int i = 0; i < siswa.jumlahPinjam; i++){
+        cout << siswa.bukuDipinjam[i] << " ";
+    }
+    cout << endl << endl;
+}
+
+void pinjamBuku(Siswa& siswa) {
+    if (siswa.jumlahPinjam >= 2) {
+        cout << "Anda sudah meminjam 2 buku. Tidak bisa meminjam lagi." << endl;
+        return;
+    }
+    string pilihId;
+    cout << "Id buku yang ingin dipinjam: "; cin >> pilihId;
+    if(daftarBuku.find(pilihId) != daftarBuku.end() && daftarBuku[pilihId].tersedia > 0) {
+        siswa.bukuDipinjam[siswa.jumlahPinjam] = pilihId;
+        siswa.jumlahPinjam++;
+        daftarBuku[pilihId].tersedia--;
+        cout << "Siswa " << siswa.noSiswa << " berhasil meminjam buku " << pilihId << endl;
+    } else if(daftarBuku.find(pilihId) == daftarBuku.end()) {
+        cout << "Mohon maaf buku " << pilihId << " tidak ada di dalam daftar" << endl;
+    }else {
+        cout << "Buku " << pilihId << " sedang dipinjam." << endl;
+}
+}
+
+void kembalikanBuku(Siswa& siswa) {
+    if (siswa.jumlahPinjam == 0) {
+        cout << "Anda tidak memiliki buku yang dipinjam." << endl;
+        return;
+    }
+    string pilihId;
+    cout << "Id buku yang ingin dikembalikan: "; cin >> pilihId;
+    auto it = find(begin(siswa.bukuDipinjam), begin(siswa.bukuDipinjam) + siswa.jumlahPinjam, pilihId);
+    if (it != begin(siswa.bukuDipinjam) + siswa.jumlahPinjam) {
+        daftarBuku[pilihId].tersedia++;
+        *it = siswa.bukuDipinjam[siswa.jumlahPinjam - 1];
+        siswa.bukuDipinjam[siswa.jumlahPinjam - 1] = "";
+        siswa.jumlahPinjam--;
+        cout << "Siswa " << siswa.noSiswa << " berhasil mengembalikan buku " << pilihId << endl;
+    } else {
+        cout << "Buku " << pilihId << " tidak ditemukan dalam daftar pinjaman Anda." << endl;
+    }
+}
+
+int main(){
+    Siswa siswa = {"007", {"02", "04"}, 2};
+    char input;
+    while(true){
+    cout << "Selamat datang di perpustakaan sekolah!" << endl << "Pilihan menu:" << endl << "\t1. Lihat Tabel ('T')" << endl << "\t2. Lihat pinjaman saya ('S')" << endl << "\t3. Pinjam buku ('P')" << endl << "\t4. Kembalikan buku ('K')" << endl << "\t5. keluar ('L')"<< endl;
+    cout << "Your Input: "; cin >> input; cout << endl;
+    switch(input){
+        case 'T':
+            Tabel();
+            break;
+        case 'S':
+            tampilkanPinjaman(siswa);
+            break;
+        case 'P':
+            pinjamBuku(siswa);
+            break;
+        case 'K':
+            kembalikanBuku(siswa);
+            break;
+        case 'L':
+            cout << "Program ditutup \n\nTerima kasih" << endl;
+            return 0;
+        default:
+            cout << "Input tidak ada di pilihan menu" << endl;
+    }
+}
+}
